@@ -267,8 +267,8 @@ function Editor({ slug }: { slug?: string }) {
       return
     }
     clearDraft(draftId)
-    toast.success(saved.published ? 'Saved. Everyone can see this recipe now.' : 'Saved as a draft. Only you can see it.')
-    navigate(`/r/${encodeURIComponent(saved.slug)}`, { replace: true })
+    // The recipe page itself says that it is saved and who can see it.
+    navigate(`/r/${encodeURIComponent(saved.slug)}`, { replace: true, state: { saved: saved.published ? 'public' : 'draft' } })
   }
 
   function discard() {
@@ -432,34 +432,35 @@ function Editor({ slug }: { slug?: string }) {
 
       <Separator />
 
-      <div className="flex items-center justify-between gap-4 rounded-2xl border bg-card p-4">
-        <div className="flex flex-col gap-0.5">
-          <Label htmlFor="published" className="text-lg">
-            Show on the website
-          </Label>
-          <p id="published-hint" className="text-[0.95rem] text-muted-foreground">
-            {form.published ? 'Everyone can see this recipe after you save.' : 'Kept as a draft. Only you can see it until you turn this on.'}
-          </p>
-        </div>
+      <Label htmlFor="published" className="cursor-pointer justify-between gap-4 rounded-2xl border bg-card p-4">
+        <span className="flex flex-col gap-1">
+          <span className="text-lg">Show on the website</span>
+          <span id="published-hint" className="text-[0.95rem] font-normal text-muted-foreground">
+            {form.published ? 'On: everyone can see this recipe after you save.' : 'Off: kept as a draft. Only you can see it until you turn this on.'}
+          </span>
+        </span>
         <Switch id="published" aria-describedby="published-hint" checked={form.published} onCheckedChange={(v) => set('published', v)} />
-      </div>
-
-      {original && (
-        <Button type="button" variant="destructive" className="self-start" onClick={() => setConfirm('delete')}>
-          <Trash2Icon data-icon="inline-start" />
-          Delete this recipe
-        </Button>
-      )}
+      </Label>
 
       <div className="sticky bottom-0 z-20 -mx-4 flex gap-2 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:border-x sm:px-4">
         <Button type="submit" size="lg" className="flex-1" disabled={saving}>
           {saving ? <Loader2Icon data-icon="inline-start" className="animate-spin" /> : <SaveIcon data-icon="inline-start" />}
-          {saving ? 'Saving' : 'Save recipe'}
+          {saving ? 'Saving' : form.published ? 'Save recipe' : 'Save as draft'}
         </Button>
         <Button type="button" size="lg" variant="outline" disabled={saving} onClick={() => (dirty ? setConfirm('discard') : discard())}>
           Cancel
         </Button>
       </div>
+
+      {original && (
+        <div className="flex flex-col items-start gap-2 pt-2">
+          <p className="text-[0.95rem] text-muted-foreground">Do you not want this recipe any more?</p>
+          <Button type="button" variant="destructive" onClick={() => setConfirm('delete')}>
+            <Trash2Icon data-icon="inline-start" />
+            Delete this recipe
+          </Button>
+        </div>
+      )}
 
       <AlertDialog open={confirm === 'delete'} onOpenChange={(open) => !open && !deleting && setConfirm(null)}>
         <AlertDialogContent>

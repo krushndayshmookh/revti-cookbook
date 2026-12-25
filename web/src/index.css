@@ -58,7 +58,7 @@
   --accent-foreground: oklch(0.3 0.03 48);
   --destructive: oklch(0.5 0.19 27);
   --border: oklch(0.885 0.022 80);
-  --input: oklch(0.74 0.03 72);
+  --input: oklch(0.6 0.03 72);
   --ring: oklch(0.58 0.12 38);
   --turmeric: oklch(0.8 0.14 84);
   --radius: 0.75rem;
@@ -108,5 +108,28 @@
   }
   .print-avoid-break {
     break-inside: avoid;
+  }
+}
+
+/* Devanagari needs more room above and below than Latin, and no letter spacing. */
+:lang(hi),
+:lang(mr) {
+  letter-spacing: 0;
+}
+h1:lang(hi),
+h1:lang(mr),
+h3:lang(hi),
+h3:lang(mr) {
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

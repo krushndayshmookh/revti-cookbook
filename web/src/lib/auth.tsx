@@ -18,6 +18,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Each visit pushes the three months forward, so a phone that is used stays signed in.
+  useEffect(() => {
+    if (readToken() === null) return
+    api
+      .session()
+      .then((s) => {
+        if (!s.signedIn) writeToken(null)
+        else if (s.token && s.expiresAt) writeToken({ token: s.token, expiresAt: s.expiresAt })
+      })
+      .catch(() => {})
+  }, [])
+
   const signIn = useCallback(async (password: string) => {
     writeToken(await api.login(password))
   }, [])

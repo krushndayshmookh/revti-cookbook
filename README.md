@@ -25,7 +25,7 @@ API, all JSON under `/api`:
 | Method and path | Sign-in | What |
 | --- | --- | --- |
 | `POST /login` | no | `{password}` gives `{token, expiresAt}` (90 days). Wrong tries are limited per address and overall. |
-| `GET /session` | no | `{signedIn}` |
+| `GET /session` | no | `{signedIn}`; with a valid token also a fresh `{token, expiresAt}`, so a phone in use stays signed in. |
 | `GET /recipes?q=&category=` | no | Published recipes and the list of kinds. Drafts too when signed in. |
 | `GET /recipes/:slug` | no | One recipe. Drafts only when signed in. |
 | `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id` | yes | Create, change, delete. |

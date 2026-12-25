@@ -94,6 +94,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
 
 export const api = {
   login: (password: string) => request<Stored>('POST', '/api/login', { password }),
+  session: () => request<{ signedIn: boolean; token?: string; expiresAt?: number }>('GET', '/api/session'),
   list: (q: string, category: string, signal?: AbortSignal) => {
     const params = new URLSearchParams()
     if (q) params.set('q', q)

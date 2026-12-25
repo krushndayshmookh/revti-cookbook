@@ -1,4 +1,4 @@
-import { LogOutIcon, PlusIcon } from 'lucide-react'
+import { LogInIcon, LogOutIcon, PlusIcon } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -35,6 +35,14 @@ export function Layout() {
               <Link to="/new">
                 <PlusIcon data-icon="inline-start" />
                 Add recipe
+              </Link>
+            </Button>
+          )}
+          {!signedIn && pathname !== '/sign-in' && (
+            <Button asChild variant="ghost" size="sm" className="-mr-3 text-muted-foreground">
+              <Link to="/sign-in">
+                <LogInIcon data-icon="inline-start" />
+                Sign in
               </Link>
             </Button>
           )}

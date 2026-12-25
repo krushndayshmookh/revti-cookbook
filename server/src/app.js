@@ -78,7 +78,11 @@ export function createApp({ pool, config, log = console }) {
     res.json(auth.issueToken())
   })
 
-  api.get('/session', (req, res) => res.json({ signedIn: auth.isSignedIn(req) }))
+  // A signed-in browser gets a fresh token on each visit, so it stays signed in while it is used.
+  api.get('/session', (req, res) => {
+    const signedIn = auth.isSignedIn(req)
+    res.json(signedIn ? { signedIn, ...auth.issueToken() } : { signedIn })
+  })
 
   api.get('/recipes', async (req, res) => {
     const parsed = listQuery.safeParse({ q: req.query.q, category: req.query.category })

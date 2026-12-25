@@ -1,5 +1,5 @@
 import { ArrowDownIcon, ArrowUpIcon, HeadingIcon, PlusIcon, Trash2Icon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -19,6 +19,8 @@ type Props = {
 export function RowsEditor({ rows, onChange, noun, numbered = false, placeholder, headingPlaceholder }: Props) {
   const fields = useRef(new Map<string, HTMLElement>())
   const focusNext = useRef<string | null>(null)
+  // The row being written in shows its "move" buttons; the others stay quiet and wide.
+  const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => {
     if (!focusNext.current) return
@@ -84,6 +86,7 @@ export function RowsEditor({ rows, onChange, noun, numbered = false, placeholder
                     ref={setRef(row.key)}
                     value={row.text}
                     onChange={(e) => edit(index, e.target.value)}
+                    onFocus={() => setActive(row.key)}
                     placeholder={headingPlaceholder}
                     aria-label="Section name"
                     maxLength={120}
@@ -96,47 +99,50 @@ export function RowsEditor({ rows, onChange, noun, numbered = false, placeholder
                     rows={numbered ? 2 : 1}
                     value={row.text}
                     onChange={(e) => edit(index, e.target.value)}
+                    onFocus={() => setActive(row.key)}
                     placeholder={index === 0 || rows[index - 1]?.kind === 'heading' ? placeholder : undefined}
                     aria-label={numbered ? `Step ${number}` : `Ingredient ${number}`}
                     maxLength={1000}
                     enterKeyHint="next"
                   />
                 )}
-                <div className="flex shrink-0">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  aria-label={`Remove ${name}`}
+                  onClick={() => onChange(rows.filter((_, i) => i !== index))}
+                >
+                  <Trash2Icon />
+                </Button>
+              </div>
+              {active === row.key && rows.length > 1 && (
+                <div className={`mt-1.5 flex gap-2 ${numbered && !isHeading ? 'pl-[1.875rem]' : ''}`}>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="w-10 text-muted-foreground sm:w-11"
+                    variant="outline"
+                    size="sm"
                     disabled={index === 0}
                     aria-label={`Move ${name} up`}
                     onClick={() => move(index, -1)}
                   >
-                    <ArrowUpIcon />
+                    <ArrowUpIcon data-icon="inline-start" />
+                    Move up
                   </Button>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="w-10 text-muted-foreground sm:w-11"
+                    variant="outline"
+                    size="sm"
                     disabled={index === rows.length - 1}
                     aria-label={`Move ${name} down`}
                     onClick={() => move(index, 1)}
                   >
-                    <ArrowDownIcon />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="w-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:w-11"
-                    aria-label={`Remove ${name}`}
-                    onClick={() => onChange(rows.filter((_, i) => i !== index))}
-                  >
-                    <Trash2Icon />
+                    <ArrowDownIcon data-icon="inline-start" />
+                    Move down
                   </Button>
                 </div>
-              </div>
+              )}
             </li>
           )
         })}

@@ -62,6 +62,21 @@ test('login: wrong password, malformed body, right password', async () => {
   assert.equal((await s.call('GET', '/api/session', { token: 'v1.9999999999999.AAAA' })).data.signedIn, false)
 })
 
+test('a signed-in visit renews the session; a signed-out one gets no token', async () => {
+  const first = (await s.call('POST', '/api/login', { json: { password: PASSWORD } })).data
+  const renewed = (await s.call('GET', '/api/session', { token: first.token })).data
+  assert.equal(renewed.signedIn, true)
+  assert.match(renewed.token, /^v1\.\d+\./)
+  assert.ok(renewed.expiresAt >= first.expiresAt)
+  const made = await s.call('POST', '/api/recipes', { token: renewed.token, json: { ...sample(), title: 'Renewed token works' } })
+  assert.equal(made.status, 201)
+  assert.equal((await s.call('DELETE', `/api/recipes/${made.data.recipe.id}`, { token: renewed.token })).status, 200)
+  for (const t of [undefined, 'v1.9999999999999.AAAA']) {
+    const out = (await s.call('GET', '/api/session', { token: t })).data
+    assert.deepEqual(out, { signedIn: false })
+  }
+})
+
 test('every write needs the token', async () => {
   const bad = 'v1.9999999999999.bm90LWEtc2lnbmF0dXJl'
   for (const t of [undefined, bad]) {
