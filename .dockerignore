@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+.git
+.cache
+secrets
+k8s
+scripts
+server/test
+web/art
+*.md
+!data/recipes/*.md
+*.log

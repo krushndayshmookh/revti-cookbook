@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cookbook
+  namespace: cookbook
+  labels:
+    app: cookbook
+spec:
+  # Single replica: recipes and photos live in the shared Postgres, and the sign-in
+  # attempt counter is kept in memory.
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: cookbook
+  template:
+    metadata:
+      labels:
+        app: cookbook
+      annotations:
+        # scripts/deploy.sh sets this to a hash of secrets/cookbook.env, so pods restart
+        # when the secret changes.
+        cookbook/secret-hash: "none"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000   # `node` in the node alpine images
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cookbook
+          # Placeholder. scripts/deploy.sh rewrites it to the tag it just pushed.
+          image: IMAGE_PLACEHOLDER
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3000"
+            - name: HOST
+              value: 0.0.0.0
+            # Used for absolute links in WhatsApp and other link previews.
+            - name: PUBLIC_URL
+              value: https://cookbook.dayshmookh.work
+          envFrom:
+            # Built by scripts/deploy.sh from secrets/cookbook.env (gitignored).
+            - secretRef:
+                name: cookbook-env
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cookbook
+  namespace: cookbook
+  labels:
+    app: cookbook
+spec:
+  selector:
+    app: cookbook
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
