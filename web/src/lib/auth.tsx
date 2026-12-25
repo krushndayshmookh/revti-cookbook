@@ -1,0 +1,30 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api, readToken, writeToken } from './api'
+
+type Auth = { signedIn: boolean; signIn: (password: string) => Promise<void>; signOut: () => void }
+
+const AuthContext = createContext<Auth>({ signedIn: false, signIn: async () => {}, signOut: () => {} })
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [signedIn, setSignedIn] = useState(() => readToken() !== null)
+
+  useEffect(() => {
+    const sync = () => setSignedIn(readToken() !== null)
+    window.addEventListener('cookbook:auth', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('cookbook:auth', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  const signIn = useCallback(async (password: string) => {
+    writeToken(await api.login(password))
+  }, [])
+  const signOut = useCallback(() => writeToken(null), [])
+
+  const value = useMemo(() => ({ signedIn, signIn, signOut }), [signedIn, signIn, signOut])
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export const useAuth = () => useContext(AuthContext)
