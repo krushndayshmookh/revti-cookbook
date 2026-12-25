@@ -1,4 +1,6 @@
-# revti's noodles
+# Revti's Noodles
+
+category: Noodles
 
 ## Ingredients
 

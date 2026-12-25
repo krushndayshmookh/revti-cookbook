@@ -1,0 +1,14 @@
+{
+  "name": "revti-cookbook",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Revti's Cookbook: a small family recipe site",
+  "workspaces": ["server", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "npm run dev -w server & npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm start -w server",
+    "test": "npm test -w server"
+  }
+}
