@@ -94,6 +94,8 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
 
 export const api = {
   login: (password: string) => request<Stored>('POST', '/api/login', { password }),
+  centralLogin: () => request<Stored>('POST', '/api/login/central'),
+  authStatus: () => request<{ central: boolean }>('GET', '/api/auth/status'),
   session: () => request<{ signedIn: boolean; token?: string; expiresAt?: number }>('GET', '/api/session'),
   list: (q: string, category: string, signal?: AbortSignal) => {
     const params = new URLSearchParams()

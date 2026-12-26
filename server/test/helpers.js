@@ -18,6 +18,7 @@ export function testConfig(overrides = {}) {
     password: PASSWORD,
     sessionSecret: 'x'.repeat(40),
     publicUrl: 'https://cookbook.example',
+    central: {},
     webDist: path.join(import.meta.dirname, 'no-such-dist'),
     seedDir: path.resolve(import.meta.dirname, '../../data/recipes'),
     sessionDays: 90,

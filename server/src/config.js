@@ -27,6 +27,13 @@ export function loadConfig(env = process.env) {
     databaseUrl: env.DATABASE_URL,
     password,
     sessionSecret,
+    // Optional: sign-in through the central login server (auth.dayshmookh.work).
+    central: {
+      APP_URL: env.APP_URL,
+      OIDC_ISSUER: env.OIDC_ISSUER,
+      OIDC_CLIENT_ID: env.OIDC_CLIENT_ID,
+      OIDC_CLIENT_SECRET: env.OIDC_CLIENT_SECRET,
+    },
     // Used for absolute links in link previews. Falls back to the request host.
     publicUrl: (env.PUBLIC_URL || '').replace(/\/+$/, ''),
     webDist: env.WEB_DIST || path.join(root, 'web/dist'),

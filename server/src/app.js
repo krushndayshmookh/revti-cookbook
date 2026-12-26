@@ -3,6 +3,7 @@ import compression from 'compression'
 import express from 'express'
 import helmet from 'helmet'
 import { clientIp, createAuth } from './auth.js'
+import { createCentralLogin } from './central-login.js'
 import { createRenderer, SITE_DESCRIPTION, SITE_NAME } from './html.js'
 import { createRecipeStore } from './recipes.js'
 import { explain, idParam, listQuery, loginInput, recipeInput, sniffImage } from './validation.js'
@@ -75,6 +76,17 @@ export function createApp({ pool, config, log = console }) {
       limit.fail()
       return res.status(401).json({ error: 'That password is not right. Please try again.' })
     }
+    res.json(auth.issueToken())
+  })
+
+  // Sign-in at the central login server. Who may add recipes that way is set there. The page
+  // comes back to /sign-in and swaps its one-time ticket for the usual token.
+  const central = createCentralLogin({ page: '/sign-in', env: config.central })
+  api.get('/auth/login', central.login)
+  api.get('/auth/callback', central.callback)
+  api.get('/auth/status', (_req, res) => res.json({ central: central.enabled }))
+  api.post('/login/central', (req, res) => {
+    if (!central.takeTicket(req, res)) return res.status(401).json({ error: 'Signing in did not work. Please try again.' })
     res.json(auth.issueToken())
   })
 

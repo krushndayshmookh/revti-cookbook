@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, readToken, writeToken } from './api'
 
-type Auth = { signedIn: boolean; signIn: (password: string) => Promise<void>; signOut: () => void }
+type Auth = { signedIn: boolean; signIn: (password: string) => Promise<void>; finishCentral: () => Promise<void>; signOut: () => void }
 
-const AuthContext = createContext<Auth>({ signedIn: false, signIn: async () => {}, signOut: () => {} })
+const AuthContext = createContext<Auth>({ signedIn: false, signIn: async () => {}, finishCentral: async () => {}, signOut: () => {} })
+
+let finishing: Promise<void> | null = null
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [signedIn, setSignedIn] = useState(() => readToken() !== null)
@@ -33,9 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (password: string) => {
     writeToken(await api.login(password))
   }, [])
+  // The ticket from the central login server works once, so the request is shared.
+  const finishCentral = useCallback(() => (finishing ??= api.centralLogin().then(writeToken).finally(() => (finishing = null))), [])
   const signOut = useCallback(() => writeToken(null), [])
 
-  const value = useMemo(() => ({ signedIn, signIn, signOut }), [signedIn, signIn, signOut])
+  const value = useMemo(() => ({ signedIn, signIn, finishCentral, signOut }), [signedIn, signIn, finishCentral, signOut])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
